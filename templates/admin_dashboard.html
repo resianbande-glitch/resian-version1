@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaCare — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Khaki + I Love Green palette */
+  --bg:         #f5f0e4;
+  --bg2:        #ede8d8;
+  --surface:    #faf7ef;
+  --surface2:   #f0ead8;
+  --border:     #d4c9a8;
+  --border-lt:  #b8a97a;
+
+  /* I Love Green — rich forest/olive greens */
+  --green:      #3a6b35;
+  --green-lt:   #52973c;
+  --green-dim:  #2a4f27;
+  --green-glow: rgba(58,107,53,0.12);
+  --green-mid:  rgba(58,107,53,0.25);
+
+  /* Khaki warm accents */
+  --khaki:      #c8a84b;
+  --khaki-lt:   #d9b95c;
+  --khaki-dim:  rgba(200,168,75,0.15);
+
+  --red:        #c0392b;
+  --red-dim:    rgba(192,57,43,0.12);
+
+  /* Text */
+  --ink:        #2a2416;
+  --ink-mid:    #5a4e35;
+  --ink-muted:  #8a7a5a;
+  --ink-faint:  #c0b090;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: 'Syne', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+/* Warm linen texture overlay */
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px; opacity: 0.3; pointer-events: none; z-index: 0;
+}
+
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 20%, rgba(58,107,53,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 90% 80%, rgba(200,168,75,0.06) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--green-dim);
+  border-right: 1px solid rgba(58,107,53,0.4);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+
+.brand { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.brand-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px; padding: 6px 12px; margin-bottom: 10px;
+}
+.brand-dot {
+  width: 7px; height: 7px;
+  background: #3faa0d; border-radius: 50%;
+  box-shadow: 0 0 8px #7cdf60;
+  animation: pulse 2s ease infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.brand-status { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: #a8e890; font-family: 'DM Mono', monospace; }
+.brand-name { font-size: 1.05rem; font-weight: 700; color: #f0ead8; display: block; letter-spacing: 0.3px; }
+.brand-role { font-size: 0.68rem; color: rgba(240,234,216,0.5); letter-spacing: 1.5px; text-transform: uppercase; font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+.nav { padding: 20px 12px; flex: 1; }
+.nav-label {
+  font-size: 0.6rem; letter-spacing: 2.5px; text-transform: uppercase;
+  color: rgba(240,234,216,0.25); font-family: 'DM Mono', monospace;
+  padding: 0 12px; margin-bottom: 8px; margin-top: 16px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 7px;
+  color: rgba(240,234,216,0.55); text-decoration: none;
+  font-size: 0.83rem; font-weight: 500; transition: all 0.18s;
+}
+.nav-item:hover { background: rgba(255,255,255,0.08); color: #f0ead8; }
+.nav-item.active {
+  background: rgba(124,223,96,0.15);
+  color: #a8e890;
+  border: 1px solid rgba(124,223,96,0.25);
+}
+.nav-icon { width: 16px; text-align: center; font-size: 14px; }
+
+/* ── Main ── */
+.main { overflow-y: auto; padding: 36px 40px 60px; }
+
+.topbar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 36px; animation: fadeDown 0.4s ease both; }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeUp   { from { opacity: 0; transform: translateY(12px);  } to { opacity: 1; transform: translateY(0); } }
+
+.page-title { font-size: 1.9rem; font-weight: 700; color: var(--green-dim); line-height: 1; }
+.page-sub { font-size: 0.78rem; color: var(--ink-muted); margin-top: 5px; font-family: 'DM Mono', monospace; }
+
+/* ── Stat Cards ── */
+.stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 32px; animation: fadeUp 0.4s ease both; }
+
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px 22px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 2px 12px rgba(42,79,39,0.06);
+}
+.stat-card.green::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--green), transparent);
+}
+.stat-card.khaki::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--khaki), transparent);
+}
+.stat-label { font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-muted); font-family: 'DM Mono', monospace; margin-bottom: 6px; }
+.stat-value { font-size: 2rem; font-weight: 700; font-family: 'DM Mono', monospace; }
+.stat-value.green { color: var(--green-lt); }
+.stat-value.khaki { color: var(--khaki); }
+
+/* ── Sections ── */
+.section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden; margin-bottom: 24px;
+  animation: fadeUp 0.4s ease both;
+  box-shadow: 0 2px 16px rgba(42,79,39,0.06);
+}
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 24px; border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.section-title { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+.section-icon { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-size: 13px; }
+.section-icon.green { background: var(--green-glow); border: 1px solid rgba(58,107,53,0.2); }
+.section-icon.khaki { background: var(--khaki-dim); border: 1px solid rgba(200,168,75,0.25); }
+.section-count { font-size: 0.72rem; color: var(--ink-muted); font-family: 'DM Mono', monospace; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; }
+
+/* ── Table ── */
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 10px 20px;
+  font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--ink-muted); font-family: 'DM Mono', monospace; text-align: left;
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+}
+td { padding: 13px 20px; font-size: 0.85rem; color: var(--ink-mid); border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(58,107,53,0.04); }
+.td-name { font-weight: 600; color: var(--ink); }
+
+.stock-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: 'DM Mono', monospace; font-size: 0.78rem;
+  padding: 3px 9px; border-radius: 20px;
+}
+.stock-ok { background: var(--green-glow); color: var(--green-lt); border: 1px solid rgba(58,107,53,0.2); }
+
+.role-badge {
+  display: inline-block; font-size: 0.7rem; padding: 2px 9px;
+  border-radius: 12px; font-family: 'DM Mono', monospace; text-transform: uppercase;
+}
+.role-admin { background: var(--khaki-dim); color: var(--khaki); border: 1px solid rgba(200,168,75,0.3); }
+
+/* ── Sidebar Footer ── */
+.sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+/* ── Btn ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+  font-family: 'Syne', sans-serif; cursor: pointer; border: none; transition: all 0.18s;
+}
+.btn-green {
+  background: var(--green); color: #f0ead8;
+  border: 1px solid var(--green-lt);
+  box-shadow: 0 2px 8px rgba(42,79,39,0.2);
+}
+.btn-green:hover { background: var(--green-lt); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(42,79,39,0.3); }
+.btn-ghost {
+  background: transparent; color: var(--ink-muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--surface2); color: var(--ink); }
+
+/* ── Role badges ── */
+.role-pharmacist { background: rgba(58,107,53,0.12); color: var(--green); border: 1px solid rgba(58,107,53,0.25); }
+
+/* ── Modal overlay ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(20,18,10,0.55); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; animation: overlayIn 0.2s ease both; }
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: var(--surface); border: 1px solid var(--border-lt);
+  border-radius: 16px; padding: 32px 36px; width: 420px; max-width: 95vw;
+  box-shadow: 0 24px 60px rgba(20,18,10,0.3);
+  animation: modalIn 0.25s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes modalIn { from { opacity: 0; transform: scale(0.93) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+.modal-title { font-size: 1.1rem; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.modal-sub { font-size: 0.75rem; color: var(--ink-muted); font-family: 'DM Mono', monospace; margin-bottom: 24px; }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-muted); font-family: 'DM Mono', monospace; margin-bottom: 6px; }
+.field input {
+  width: 100%; padding: 10px 14px; border-radius: 8px;
+  background: var(--bg2); border: 1px solid var(--border);
+  color: var(--ink); font-family: 'DM Mono', monospace; font-size: 0.88rem;
+  outline: none; transition: border-color 0.18s, box-shadow 0.18s;
+}
+.field input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(58,107,53,0.12); }
+.field input::placeholder { color: var(--ink-faint); }
+
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+.toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 200;
+  background: var(--green-dim); color: #d8f0cc;
+  border: 1px solid rgba(124,223,96,0.25); border-radius: 10px;
+  padding: 12px 20px; font-size: 0.83rem; font-family: 'DM Mono', monospace;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 24px rgba(20,18,10,0.2);
+  transform: translateY(20px); opacity: 0; pointer-events: none;
+  transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+.error-msg { font-size: 0.75rem; color: var(--red); font-family: 'DM Mono', monospace; margin-top: 4px; display: none; }
+.error-msg.visible { display: block; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-pill"><div class="brand-dot"></div><span class="brand-status">System Live</span></div>
+      <span class="brand-name">💊 PharmaCare</span>
+      <span class="brand-role">Admin Console</span>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Overview</div>
+      <a href="#inventory" class="nav-item active"><span class="nav-icon">📦</span> Inventory</a>
+      <a href="#users" class="nav-item"><span class="nav-icon">👥</span> Users</a>
+
+      <div class="nav-label">Tools</div>
+      <a href="/reports" class="nav-item"><span class="nav-icon">📊</span> Reports</a>
+      <a href="/stock" class="nav-item"><span class="nav-icon">📈</span> Stock Monitor</a>
+      <a href="/add" class="nav-item"><span class="nav-icon">➕</span> Add Medicine</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/logout" style="color: #f08080; text-decoration: none; font-size: 0.82rem; display: flex; align-items: center; gap: 8px; padding: 9px 12px;">
+        <span class="nav-icon">🚪</span> Logout
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Admin Dashboard</div>
+        <div class="page-sub">// pharmacare.system — active management</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card green">
+        <div class="stat-label">Total Medicines</div>
+        <div class="stat-value green">{{ meds|length }}</div>
+      </div>
+      <div class="stat-card khaki">
+        <div class="stat-label">Registered Users</div>
+        <div class="stat-value khaki">{{ users|length }}</div>
+      </div>
+    </div>
+
+    <div class="section" id="inventory">
+      <div class="section-header">
+        <div class="section-title"><div class="section-icon green">📦</div> Medicines Inventory</div>
+        <span class="section-count">{{ meds|length }} items</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Medicine Name</th>
+            <th>Stock Level</th>
+            <th>Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in meds %}
+          <tr>
+            <td class="td-name">{{ m['name'] }}</td>
+            <td><span class="stock-badge stock-ok">{{ m['quantity'] }} units</span></td>
+            <td style="font-family: 'DM Mono', monospace; color: var(--green);">₱{{ m['price'] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section" id="users">
+      <div class="section-header">
+        <div class="section-title"><div class="section-icon khaki">👥</div> System Users</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="section-count" id="user-count">{{ users|length }} accounts</span>
+          <button class="btn btn-green" onclick="openModal()">➕ Add Pharmacist</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="td-name">{{ u['username'] }}</td>
+            <td>
+              <span class="role-badge {% if u['role'] == 'admin' %}role-admin{% endif %}"
+                    style="{% if u['role'] != 'admin' %}background: var(--surface2); color: var(--ink-muted); border: 1px solid var(--border);{% endif %}">
+                {{ u['role'] }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Add Pharmacist Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-title">👩‍⚕️ Add Pharmacist Account</div>
+    <div class="modal-sub">// role: pharmacist — limited access</div>
+
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="inp-username" placeholder="e.g. jdelacruz" autocomplete="off" oninput="clearErr('username')">
+      <div class="error-msg" id="err-username">Username is required.</div>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="inp-password" placeholder="Min. 6 characters" oninput="clearErr('password')">
+      <div class="error-msg" id="err-password">Password must be at least 6 characters.</div>
+    </div>
+    <div class="field">
+      <label>Confirm Password</label>
+      <input type="password" id="inp-confirm" placeholder="Repeat password" oninput="clearErr('confirm')">
+      <div class="error-msg" id="err-confirm">Passwords do not match.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-green" onclick="submitPharmacist()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✅ Pharmacist account created!</div>
+
+<script>
+  function openModal() {
+    document.getElementById('modal-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('inp-username').focus(), 50);
+  }
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    ['inp-username','inp-password','inp-confirm'].forEach(id => document.getElementById(id).value = '');
+    ['username','password','confirm'].forEach(clearErr);
+  }
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+  function showErr(field, msg) {
+    const el = document.getElementById('err-' + field);
+    el.textContent = msg; el.classList.add('visible');
+  }
+  function clearErr(field) {
+    document.getElementById('err-' + field).classList.remove('visible');
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = '✅ ' + msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function submitPharmacist() {
+    const username = document.getElementById('inp-username').value.trim();
+    const password = document.getElementById('inp-password').value;
+    const confirm  = document.getElementById('inp-confirm').value;
+    let valid = true;
+
+    if (!username) { showErr('username', 'Username is required.'); valid = false; }
+    if (password.length < 6) { showErr('password', 'Password must be at least 6 characters.'); valid = false; }
+    if (password !== confirm) { showErr('confirm', 'Passwords do not match.'); valid = false; }
+    if (!valid) return;
+
+    // ✅ I-save sa database
+    fetch('/add_pharmacist', {   // ← /add_pharmacist, dili /admin/add-pharmacist
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
+})
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            // I-add sa table (UI update)
+            const tbody = document.querySelector('#users tbody');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="td-name">${escHtml(username)}</td>
+                <td><span class="role-badge role-pharmacist">pharmacist</span></td>
+            `;
+            tbody.appendChild(tr);
+
+            const counter = document.getElementById('user-count');
+            const current = parseInt(counter.textContent) || 0;
+            counter.textContent = (current + 1) + ' accounts';
+
+            closeModal();
+            showToast('Pharmacist "' + username + '" created!');
+        } else {
+            showErr('username', data.error || 'Error creating account.');
+        }
+    })
+    .catch(() => showErr('username', 'Server error. Try again.'));
+}
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>
